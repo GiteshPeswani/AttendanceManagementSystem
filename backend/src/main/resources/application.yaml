@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: atms
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/atms2
+    username: root
+    password: gitesh
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+    show-sql: true
+
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      # Serializes our Java event objects or strings into raw bytes across the wire
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      # The unique identifier for our notification worker group
+      group-id: coaching-attendance-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # Tells the consumer to read messages from the beginning if it starts up fresh
+      auto-offset-reset: earliest
+twilio:
+  account:
+    sid: AC3fd700107b941113b68dd534dc49d730
+  auth:
+    token: 55ddff3f04414db6bc93f1a57dc35fa1
+  phone:
+    number: "+14155238886"
+
+server:
+  port: 8801
