@@ -3,23 +3,23 @@ spring:
     name: atms
 
   datasource:
-    url: jdbc:mysql://localhost:3306/atms2
-    username: root
-    password: gitesh
+    url: ${DB_URL:jdbc:mysql://localhost:3306/atms2}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${JPA_DDL_AUTO:update}
 
-    show-sql: true
+    show-sql: ${JPA_SHOW_SQL:false}
 
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
       # Serializes our Java event objects or strings into raw bytes across the wire
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
@@ -33,14 +33,14 @@ spring:
       auto-offset-reset: earliest
 twilio:
   account:
-    sid: AC355b7fce62e5552fb8bafcd10ea4c209
+    sid: ${TWILIO_ACCOUNT_SID:}
   auth:
-    token: 63135c14ca27237a75aebc4b9559b2b8
+    token: ${TWILIO_AUTH_TOKEN:}
   phone:
-    number: "+17372508034"
+    number: ${TWILIO_PHONE_NUMBER:}
 
 server:
-  port: 8801
+  port: ${SERVER_PORT:8801}
 
 
 kafka:
