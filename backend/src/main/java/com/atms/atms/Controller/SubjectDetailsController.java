@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/teacher")
@@ -51,9 +52,9 @@ public class SubjectDetailsController {
         }
 
         catch (Exception e) {
-
+            String message = e.getMessage() != null ? e.getMessage() : "Unable to add subject.";
             return ResponseEntity.badRequest()
-                    .body(e.getMessage());
+                    .body(Map.of("message", message));
         }
     }
 

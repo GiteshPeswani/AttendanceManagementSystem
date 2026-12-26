@@ -17,6 +17,9 @@ public class TeacherDetails {
     @Autowired
     SubjectRepository teacherRepository;
     public void enterDetails(SubjectDTO subjectDTO, Authentication authentication){
+        if (teacherRepository.existsBySubjectCode(subjectDTO.getSubjectCode())) {
+            throw new IllegalArgumentException("Subject code '" + subjectDTO.getSubjectCode() + "' already exists.");
+        }
         User user=userRepository.findByEmailId(authentication.getName());
         SubjectDetails sd=new SubjectDetails();
         sd.setSemester(subjectDTO.getSemester());

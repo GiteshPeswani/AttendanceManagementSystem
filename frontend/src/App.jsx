@@ -12,6 +12,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import toast from 'react-hot-toast';
 import { getCurrentUser, logoutUser } from './services/apiService';
 import Loader from './components/Loader';
+import ScanAttendance from './pages/ScanAttendance';
 
 const AUTH_STORAGE_KEY = 'attendanceAuth';
 
@@ -91,7 +92,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/student/dashboard"
           element={
@@ -105,6 +105,14 @@ function App() {
           element={
             <ProtectedRoute user={user} role="STUDENT">
               <MarkAttendance onLogout={logout} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/student/scan-attendance"
+          element={
+            <ProtectedRoute user={user} role="STUDENT">
+              <ScanAttendance onLogout={logout} />
             </ProtectedRoute>
           }
         />

@@ -3,6 +3,54 @@ import toast from 'react-hot-toast';
 import { markAttendance, getStudentAttendance } from '../services/apiService';
 import Sidebar from '../components/Sidebar';
 
+// Hardcoded Classroom Coordinates (REPLACE with your classroom's exact latitude and longitude)
+const CLASSROOM_LAT = 19.236799;
+const CLASSROOM_LON = 73.161361;
+const MAX_DISTANCE_METERS = 100;
+
+// Haversine formula to compute distance in meters
+const getDistanceInMeters = (lat1, lon1, lat2, lon2) => {
+  const R = 6371e3; // Earth's radius in meters
+  const rad = Math.PI / 180;
+  
+  const dLat = (lat2 - lat1) * rad;
+  const dLon = (lon2 - lon1) * rad;
+  
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  
+  return R * c; // returns distance in meters
+};
+
+const getCurrentCoordinates = () => {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error("Geolocation is not supported by your browser."));
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        resolve({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude
+        });
+      },
+      (error) => {
+        reject(error);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 5000,
+        maximumAge: 0
+      }
+    );
+  });
+};
+
 const MarkAttendance = ({ onLogout }) => {
   const [sessionId, setSessionId] = useState('');
   const [loading, setLoading] = useState(false);
@@ -29,7 +77,42 @@ const MarkAttendance = ({ onLogout }) => {
       toast.error('Please enter a session ID.');
       return;
     }
+    
     setLoading(true);
+    toast.loading("Verifying your location...", { id: "locationVerification" });
+
+    let studentCoords = { latitude: null, longitude: null };
+    try {
+      studentCoords = await getCurrentCoordinates();
+    } catch (err) {
+      toast.error("Location access denied or timed out. Please allow location permissions by resetting the site settings (click the lock icon in the URL bar).", { id: "locationVerification", duration: 6000 });
+      setLoading(false);
+      return;
+    }
+
+    // Calculate distance to classroom locally
+    const distance = getDistanceInMeters(
+      studentCoords.latitude,
+      studentCoords.longitude,
+      CLASSROOM_LAT,
+      CLASSROOM_LON
+    );
+
+    console.log(`Student location: Lat ${studentCoords.latitude}, Lon ${studentCoords.longitude}`);
+    console.log(`Distance calculated: ${distance.toFixed(1)} meters`);
+
+    // Geofence limit check
+    if (distance > MAX_DISTANCE_METERS) {
+      toast.error(
+        `Location Verification Failed! You are ${Math.round(distance)}m away. Your current coordinates: ${studentCoords.latitude.toFixed(6)}, ${studentCoords.longitude.toFixed(6)}`, 
+        { id: "locationVerification", duration: 8000 }
+      );
+      setLoading(false);
+      return;
+    }
+
+    toast.success("Location verified!", { id: "locationVerification" });
+
     try {
       const data = await markAttendance(sessionId.trim());
       setResult(data);
@@ -39,7 +122,8 @@ const MarkAttendance = ({ onLogout }) => {
       setSessionId('');
       fetchRecords();
     } catch (error) {
-      toast.error(error?.response?.data?.message || 'Unable to mark attendance.');
+      const backendError = error?.response?.data?.["Some error occured"] || error?.response?.data?.message || error?.message || 'Unable to mark attendance.';
+      toast.error(backendError, { id: "locationVerification", duration: 5000 });
     } finally {
       setLoading(false);
     }
@@ -91,9 +175,12 @@ const MarkAttendance = ({ onLogout }) => {
 
           {result && (
             <section className="glass-panel rounded-[36px] p-8 shadow-glow">
-              <h2 className="text-xl font-bold text-white tracking-tight">Attendance Result</h2>
-              <p className="mt-1 text-xs text-slate-400">The backend response is shown below for verification.</p>
-              <pre className="mt-6 overflow-x-auto rounded-3xl bg-darkspace-900/60 border border-white/5 p-5 text-xs text-slate-350 shadow-glass-inset text-slate-300">{JSON.stringify(result, null, 2)}</pre>
+              <div className="rounded-3xl bg-emerald-500/10 border border-emerald-500/20 px-6 py-5">
+                <h2 className="text-lg font-bold text-emerald-300 tracking-tight">Attendance Marked</h2>
+                <p className="mt-1 text-sm text-slate-200">
+                  {typeof result === 'string' ? result : result?.message || 'Your attendance has been marked successfully.'}
+                </p>
+              </div>
             </section>
           )}
         </main>

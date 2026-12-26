@@ -50,24 +50,18 @@ public class AttendanceMarkService {
         User user=userRepository.findByEmailId(authentication.getName());
 
         Attendance attendance=new Attendance();
-//        attendanceDTO.setAttendanceSession(attendanceSessionDTO);
         AttendanceSession attendanceSession=attendanceSessionRepository.findById(sessionId).
                 orElseThrow(()->new RuntimeException("Session toh hua he nhi hia bhau"));
 
         attendance.setAttendanceSession(attendanceSession);
         attendance.setStudent(user);
 
-
         attendance.setSubjectDetails(attendanceSession.getSubjectDetails());
         attendance.setStatus(Status.PRESENT);
         attendance.setTimestamp(LocalDateTime.now());
         attendanceMarkRepository.save(attendance);
-//        notificationService.sendMessage("9011469198");
-
-//    key value manegega yeh dono ka datatype string string hai
 
         PresentMessageDTO presentMessageDTO=new PresentMessageDTO();
-
         presentMessageDTO.setFullName(user.getFullName());
         presentMessageDTO.setDepartment(user.getDepartment());
         presentMessageDTO.setRollNumber(user.getRollNumber());
@@ -76,13 +70,7 @@ public class AttendanceMarkService {
         presentMessageDTO.setSubjectName(attendanceSession.getSubjectDetails().getSubjectName());
         presentMessageDTO.setPhone(user.getPhone());
 
-
-//        attendancePublisherService.publish(presentMessageDTO);
         attendancePublisherService.publishAttendance(presentMessageDTO);
-
-
-
-
     }
 
 }

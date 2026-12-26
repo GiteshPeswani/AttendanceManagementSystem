@@ -33,11 +33,16 @@ spring:
       auto-offset-reset: earliest
 twilio:
   account:
-    sid: AC3fd700107b941113b68dd534dc49d730
+    sid: AC355b7fce62e5552fb8bafcd10ea4c209
   auth:
-    token: 55ddff3f04414db6bc93f1a57dc35fa1
+    token: 63135c14ca27237a75aebc4b9559b2b8
   phone:
-    number: "+14155238886"
+    number: "+17372508034"
 
 server:
   port: 8801
+
+
+kafka:
+      listener:
+        auto-startup: false

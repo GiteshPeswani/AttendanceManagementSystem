@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface SubjectRepository extends JpaRepository<SubjectDetails,Long> {
     List<SubjectDetails> findByTeacher(User teacher);
+    boolean existsBySubjectCode(String subjectCode);
 }

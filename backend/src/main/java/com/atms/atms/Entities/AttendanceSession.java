@@ -37,8 +37,4 @@ public class AttendanceSession {
 
     @Column(nullable = false)
     private Integer active_yn;
-
-
-
-
 }

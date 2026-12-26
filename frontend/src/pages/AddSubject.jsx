@@ -48,7 +48,10 @@ const AddSubject = ({ onLogout }) => {
       setForm({ subjectName: '', subjectCode: '', department: 'IT', semester: 1 });
       fetchSubjects();
     } catch (error) {
-      toast.error(error?.response?.data?.message || 'Unable to add subject.');
+      const serverMessage = typeof error?.response?.data === 'string'
+        ? error.response.data
+        : error?.response?.data?.message;
+      toast.error(serverMessage || 'Unable to add subject.');
     } finally {
       setLoading(false);
     }

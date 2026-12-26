@@ -19,6 +19,4 @@ public class AttendanceSessionDTO {
     private LocalDateTime expiresAt;
     private String qrToken;
     private Integer active_yn;
-
-
 }

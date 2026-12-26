@@ -130,7 +130,7 @@ const CreateSession = ({ onLogout }) => {
               <div className="mt-8 rounded-3xl bg-darkspace-900/40 border border-white/5 p-6 text-center shadow-glass-inset">
                 <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">QR Code</p>
                 <div className="mx-auto mt-6 inline-flex rounded-3xl bg-white p-4 shadow-md transition duration-300 hover:scale-[1.03]">
-                  <QRCode value={session.qrToken} size={180} />
+                  <QRCode  value={session.sessionId.toString()} size={180} />
                 </div>
                 <p className="mt-5 text-xs text-slate-500">Share this code with your class so students can mark attendance instantly.</p>
               </div>
